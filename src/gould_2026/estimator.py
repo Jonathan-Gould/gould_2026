@@ -33,7 +33,10 @@ class GeneratorDataSource(DataSource):
         else:
             generator = iter(source)
         self.generator = enumerate(generator)
-        self.next_sample = next(self.generator)
+        try:
+            self.next_sample = next(self.generator)
+        except StopIteration:
+            self.next_sample = (float('inf'), None)
         self._current_time = None
         self._dt = dt
 
@@ -412,7 +415,7 @@ class StreamingEstimator(ABC):
         return sources, streams
 
 
-    def streaming_run_on(self, sources, return_output_stream=False):
+    def streaming_run_on(self, sources, return_output_stream=False, exit_time=None):
         """
         Parameters
         ----------
@@ -424,6 +427,8 @@ class StreamingEstimator(ABC):
                 the elements returned from iter(a) will get fed into the 0 stream
         return_output_stream: bool
             Whether to yield the output stream or not. This is false by default to not confuse first-time users.
+        exit_time: float, optional
+            Stop before processing samples whose time is greater than this value.
 
         Yields
         -------
@@ -446,6 +451,8 @@ class StreamingEstimator(ABC):
                     next_source, next_stream = source, stream
             if not next_time < float('inf'):
                 break
+            if exit_time is not None and next_time > exit_time:
+                break
 
             yield self.step(data=next(next_source), stream=next_stream, return_output_stream=return_output_stream)
 
@@ -464,9 +471,7 @@ class StreamingEstimator(ABC):
             pre_pbar = tqdm(total=None if exit_time_for_tqdm == float('inf') else round(exit_time_for_tqdm,2))
 
         with pre_pbar as pbar:
-            for data, stream in self.streaming_run_on(sources, return_output_stream=True):
-                if exit_time is not None and data.t > exit_time:
-                    break
+            for data, stream in self.streaming_run_on(sources, return_output_stream=True, exit_time=exit_time):
                 if stream not in outputs:
                     outputs[stream] = []
                 outputs[stream].append(data)
@@ -474,7 +479,7 @@ class StreamingEstimator(ABC):
                     assert not isinstance(data.t, np.ndarray) or data.t.size == 1
                     pbar.update(round(float(data.t), 2) - pbar.n)
 
-        if convinient_return:
+        if convinient_return is not False and convinient_return is not None:
             if isinstance(convinient_return, bool):
                 convinient_return = 0
 
