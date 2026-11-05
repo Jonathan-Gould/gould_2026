@@ -43,17 +43,18 @@ class KalmanFilter:
             if max([len(x) for x in _X]) == 1:
                 warnings.warn("not fitting because there isn't enough data")
                 return
-            origin = np.vstack([np.vstack(x[:-1]) for x in _X])
-            destination = np.vstack([np.vstack(x[1:]) for x in _X])
+            centered_sequences = [np.vstack(x) - X_mean for x in _X]
+            origin = np.vstack([x[:-1] for x in centered_sequences])
+            destination = np.vstack([x[1:] for x in centered_sequences])
         A, _, _, _ = np.linalg.lstsq(origin, destination)
 
         C, _, _, _ = np.linalg.lstsq(X, Y)
 
-        w = X[1:] - X[:-1] @ A
-        W = (w.T @ w) / (X.shape[1] - 1)
+        w = destination - origin @ A
+        W = (w.T @ w) / len(w)
 
         q = Y - X @ C
-        Q = (q.T @ q) / (X.shape[1])
+        Q = (q.T @ q) / len(q)
 
         # model variables
         self.A = A
@@ -69,12 +70,12 @@ class KalmanFilter:
             matrix = C.T @ P @ C + Q
 
             K_old = P @ C @ np.linalg.pinv(matrix)
-            P = (np.eye(m) - C @ K_old.T) @ P
+            P = (np.eye(m) - K_old @ C.T) @ P
             for i in range(3000):
                 P = A @ P @ A.T + W
                 matrix = C.T @ P @ C + Q
                 K = P @ C @ np.linalg.pinv(matrix)
-                P = (np.eye(m) - C @ K.T) @ P
+                P = (np.eye(m) - K @ C.T) @ P
 
                 dif = np.abs(K - K_old)
                 K_old = K
@@ -97,7 +98,7 @@ class KalmanFilter:
             if kalman_gain is None:
                 kalman_gain = state_var @ C @ np.linalg.pinv(C.T @ state_var @ C + Q)
             state = state + (Y - state @ C) @ kalman_gain.T
-            state_var = (np.eye(C.shape[0]) - C @ kalman_gain.T) @ state_var
+            state_var = (np.eye(C.shape[0]) - kalman_gain @ C.T) @ state_var
 
         return state + X_mean, state_var
 
