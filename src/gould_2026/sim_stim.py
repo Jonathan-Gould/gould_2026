@@ -36,7 +36,6 @@ class StimResponseModelType(str, Enum):
 
 class StimDirectionType(str, Enum):
     FIRST = 'first' # first latent
-    FIRST2 = 'first2' # first two latents
     COL = 'col' # random column
     RANDOM = 'random' # random direction in latent space
     RANDOM_POSITIVE = 'random+' # random direction in latent space, but only positive in high-d space
@@ -146,10 +145,6 @@ def desired_stim_direction(latent_d, full_d, u_to_latent_s, stim_direction_type,
     if stim_direction_type == StimDirectionType.FIRST:
         desired_stim = numpy.zeros((latent_d, 1))
         desired_stim[0] = 1
-    elif stim_direction_type == StimDirectionType.FIRST2:
-        desired_stim = numpy.zeros((latent_d, 2))
-        desired_stim[0] = 1
-        desired_stim[1] = 1
     elif stim_direction_type == StimDirectionType.COL:
         desired_stim = numpy.zeros((latent_d, 1))
         desired_stim[rng.choice(latent_d), 0] = 1
@@ -319,69 +314,8 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
     timing_log.stim_reg_updated = []
     timing_log.in_sim_time = []
 
-
-    # assert (regular_stim_iter is not None) + (stim_rate is not None) + (isi_generator is not None) == 1
-    # if stim_rate:
-    #     isi_generator = cycle([1/stim_rate])
-    # elif regular_stim_iter:
-    #     isi_generator = map(_hz_to_isi, regular_stim_iter)
-    #     assert stim_timing_method == 'regular'
-    #     stim_timing_method = 'isi'
-    # del regular_stim_iter, stim_rate
-    #
-    # _optimization_method, _u_to_s_model_type = {
-    #     'optimized learned u_to_s': (OptimizationMethod.LBFGS, StimResponseModelType.KERNEL_REGRESSED),
-    #     'optimized identity u_to_s': (OptimizationMethod.LBFGS, StimResponseModelType.IDENTITY),
-    #     'direct cheating': (OptimizationMethod.CHEAT_LOWD_VEC, StimResponseModelType.IDENTITY),
-    #     'single neurons': (OptimizationMethod.RANDOM_SINGLE_NEURONS, None),
-    #     'many neurons': (OptimizationMethod.RANDOM_MANY_NEURONS, None),
-    #     None: (optimization_method, u_to_s_model_type),
-    # }[design_method]
-    # # single neurons
-    # # many neurons
-    # del design_method
-    # if optimization_method is not None:
-    #     assert optimization_method == _optimization_method
-    # if _u_to_s_model_type is not None:
-    #     assert u_to_s_model_type == _u_to_s_model_type
-    #
-    # config = SimStimConfig(
-    #     autoreg=autoreg,
-    #     isi_generator=isi_generator,
-    #     exit_time=exit_time,
-    #     decay_rate=decay_rate,
-    #     prosvd_k=prosvd_k,
-    #     stim_magnitude=stim_magnitude,
-    #     max_l0_norm=max_l0_norm,
-    #     attempt_correction=attempt_correction,
-    #     heed_stimuli=heed_stimuli,
-    #     stim_time_delay=stim_time_delay,
-    #     regressor_stim_delay=regressor_stim_delay,
-    #     optimization_method=_optimization_method,
-    #     u_to_s_model_type=_u_to_s_model_type,
-    #     design_type=design_type,
-    #     true_S=true_S,
-    #     stim_timing_method=stim_timing_method,
-    #     n_random_init=n_random_init,
-    #     stim_direction_type=stim_direction_type,
-    #     initial_nostim_period=initial_nostim_period,
-    #     stim_reg_maxlen=stim_reg_maxlen,
-    #     smoothing_tau=smoothing_tau,
-    #     centerer_init_size=centerer_init_size,
-    #     last_dim_red=last_dim_red,
-    #     show_tqdm=show_tqdm,
-    #     beh_decay_rate=beh_decay_rate,
-    #     v_design_use_full_u_s_map=v_design_use_full_u_s_map,
-    #     delay_switch_time=delay_switch_time,
-    #     delay_switch_amount=delay_switch_amount,
-    #     steady_state_prosvd=steady_state_prosvd,
-    # )
-    # del (autoreg, isi_generator, exit_time, decay_rate, prosvd_k, stim_magnitude, max_l0_norm,
-    #      attempt_correction, heed_stimuli, stim_time_delay, regressor_stim_delay, optimization_method,
-    #      u_to_s_model_type, design_type, true_S, stim_timing_method, n_random_init, stim_direction_type,
-    #      initial_nostim_period, stim_reg_maxlen, smoothing_tau, centerer_init_size, last_dim_red, show_tqdm,
-    #      beh_decay_rate, v_design_use_full_u_s_map, delay_switch_time, delay_switch_amount,
-    #      _optimization_method, _u_to_s_model_type, steady_state_prosvd)
+    if config.delay_switch_time is not None and config.delay_switch_amount != 0:
+        raise NotImplementedError("Non-zero mid-run stimulus delay changes are not supported.")
 
     config = copy.deepcopy(config) # make sure we don't modify the original config object
 
@@ -398,12 +332,6 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
         heed_stimuli=config.heed_stimuli,
         stim_delay=config.regressor_stim_delay,
     )
-    # NOTE: the old zong_stim.py pipeline overrode the default autoregressive residual-correction here with
-    # `sr.stim_autoreg = StimAutoReg(n_steps_to_consider=6)` (default is `n_steps_to_consider=0`, i.e. off).
-    # To restore that behavior, uncomment the next two lines (and `from .stim_regressor import StimAutoReg`),
-    # or add a `stim_autoreg_n_steps=0` parameter to this function and use it here.
-    # from .stim_regressor import StimAutoReg
-    # sr.stim_autoreg = StimAutoReg(n_steps_to_consider=6)
 
     behavior_regressor = KernelRegressor(log_level=2, maxlen=config.beh_reg_len)
 
@@ -471,20 +399,12 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
 
     timing_log.init_time = time.perf_counter() - timing_log.init_time
     timing_log.loop_time = time.perf_counter()
-    delay_switched = False
     with pbar:
-        for data, stream in Pipeline().streaming_run_on([(input_array, 'neural_data'), (behavioral_data, 'behavioral_data')], return_output_stream=True):
+        for data, stream in Pipeline().streaming_run_on([(input_array, 'neural_data'), (behavioral_data, 'behavioral_data')], return_output_stream=True, exit_time=config.exit_time):
             if stream == 'neural_data':
                 timing_log.in_sim_time.append(data.t)
                 timing_log.per_loop.append(time.perf_counter())
                 timing_log.stim_design.append(time.perf_counter())
-
-                # Simulates a change (partway through the run) in how many samples it takes for a stim to
-                # affect the recorded signal / be corrected for. Used e.g. by the zong_stim figure.
-                if config.delay_switch_time is not None and data.t > config.delay_switch_time and not delay_switched:
-                    sim_stim_adder.stim_delay_queue = deque([0] * config.delay_switch_amount)
-                    sr.stim_delay = sr.stim_delay + sr.dt * config.delay_switch_amount
-                    delay_switched = True
 
                 stim_decision = stim_timer.decide_whether_to_stim(data.t, stim_time_rng=stim_time_rng, input_array_dt=input_array.dt)
                 decided_stims.append(ArrayWithTime(stim_decision, data.t))
@@ -588,9 +508,6 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
                 behavior.append(data)
             else:
                 raise ValueError()
-
-            if data.t > config.exit_time:
-                break
 
     timing_log.loop_time = time.perf_counter() - timing_log.loop_time
     log['high_d_stims'] = ArrayWithTime.from_list(high_d_stims, squeeze_type='to_2d', drop_early_nans=True)
