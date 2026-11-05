@@ -8,7 +8,7 @@ from ..utils import column_space_distance
 class BaseProSVD:
     def __init__(self, k=None, decay_alpha=None, whiten=None):
         self.k = k or 1
-        self.decay_alpha = decay_alpha or 1
+        self.decay_alpha = 1 if decay_alpha is None else decay_alpha
         self.whiten = whiten or False
 
         self.Q = None
@@ -37,7 +37,7 @@ class BaseProSVD:
         x_orth_q, x_orth_r = np.linalg.qr(x_orth, mode='reduced')
 
         q_new = np.hstack([self.Q, x_orth_q])
-        r_new = np.block([[self.R, x_along], [np.zeros((x_orth_r.shape[0], self.R.shape[1])), x_orth_r]])  # 2x2 block matrix
+        r_new = np.block([[np.sqrt(self.decay_alpha) * self.R, x_along], [np.zeros((x_orth_r.shape[0], self.R.shape[1])), x_orth_r]])  # 2x2 block matrix
 
         try:
             u_high_d, diag_high_d, vh_high_d = np.linalg.svd(r_new, full_matrices=False)
@@ -48,8 +48,6 @@ class BaseProSVD:
         u_low_d = u_high_d[:,:self.k]
         vh_low_d = vh_high_d[:,:self.k]
         diag_low_d = diag_high_d[:self.k]
-
-        diag_low_d *= self.decay_alpha
 
         # if 'alignment_method' == 'procrustean':
 
@@ -125,14 +123,14 @@ class proSVD(TypicalEstimator, BaseProSVD):
         if not self.is_partially_initialized:
             self.init_samples += list(X)
             if len(self.init_samples) >= self.init_size:
-                width_max = np.squeeze([s.shape for s in self.init_samples]).max(axis=0)
+                width_max = max(s.size for s in self.init_samples)
                 init_array = np.zeros((len(self.init_samples), width_max))
                 for i, s in enumerate(self.init_samples):
                     init_array[i,:s.size] = s
-                self.initialize(np.squeeze(init_array).T)
+                self.initialize(init_array.T)
                 self.is_partially_initialized = True
         else:
-            self.updateSVD(X.T)
+            self.partial_fit_for_X(X)
         if self.is_partially_initialized and (not self.whiten or np.linalg.matrix_rank(self.R) == self.R.shape[0]):
             self.is_initialized = True
 
@@ -155,11 +153,10 @@ class proSVD(TypicalEstimator, BaseProSVD):
 
     def get_distance_from_subspace_over_time(self, subspace):
         assert self.log_level >= 2
-        m = len(self.log['Q'])
         distances = []
-        for j, Q in enumerate(self.log['Q']):
+        for Q in self.log['Q']:
             if np.any(np.isnan(Q)):
-                distances[j] = np.nan
+                distances.append(ArrayWithTime(np.nan, Q.t))
                 continue
             distances.append(ArrayWithTime(column_space_distance(Q, subspace, method='angles'), Q.t))
         distances = ArrayWithTime.from_list(distances)
