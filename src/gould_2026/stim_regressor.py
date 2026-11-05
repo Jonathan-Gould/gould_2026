@@ -38,13 +38,13 @@ class StimAutoReg():
         if len(self.previous_corrections) == 0:
             return
 
-        steps = (X.t - self.previous_corrections[-1].t)/dt
-        if steps >= self.n_steps_to_consider + 2: # TODO: simplify this logic
+        elapsed = X.t - self.previous_corrections[-1].t
+        step_position = elapsed / dt
+        if step_position >= self.n_steps_to_consider + 2: # TODO: simplify this logic
             return
-        steps = int(round(steps))
-        if not abs(steps - round(steps)) < dt/5:  # TODO: make this standard
-            print(f'{steps=} {X.t=}')
-            raise Exception()
+        steps = int(round(step_position))
+        if abs(elapsed - steps * dt) >= dt / 5:
+            raise ValueError(f"Observation at t={X.t} is not aligned to the sample grid")
         if steps >= self.n_steps_to_consider + 1:
             return
 
@@ -53,17 +53,24 @@ class StimAutoReg():
         self.training_data[-1].append(np.squeeze(residual))
 
         if len(self.training_data) > 1 and type(self.training_data[-2]) is list:
-            if len(self.training_data[-2]) == self.n_steps_to_consider:
-                self.training_data[-2] = self.training_data[-2]
-            else:
+            if len(self.training_data[-2]) != self.n_steps_to_consider:
                 self.training_data.pop(-2)
-            errors = np.array(self.training_data[:-1])
-            corrections = np.array(self.previous_corrections[:-1])[:,None,:]
+                self.previous_corrections.pop(-2)
 
-            corrections = corrections.transpose((0,2,1))
-            errors = errors.transpose((0,2,1))
-            self.coeffs, _, _, _ = np.linalg.lstsq(corrections.reshape((-1, 1)), errors.reshape((-1, self.n_steps_to_consider)))
-            self.coeffs = self.coeffs.flatten()
+            completed_training_data = self.training_data[:-1]
+            completed_corrections = self.previous_corrections[:-1]
+            if completed_training_data:
+                errors = np.array(completed_training_data)
+                corrections = np.array(completed_corrections)[:, None, :]
+
+                corrections = corrections.transpose((0, 2, 1))
+                errors = errors.transpose((0, 2, 1))
+                self.coeffs, _, _, _ = np.linalg.lstsq(
+                    corrections.reshape((-1, 1)),
+                    errors.reshape((-1, self.n_steps_to_consider)),
+                    rcond=None,
+                )
+                self.coeffs = self.coeffs.flatten()
 
 class StimRegressor(Predictor):
     stream_to_update_log_on = 'stim'
@@ -123,7 +130,7 @@ class StimRegressor(Predictor):
     def get_stim_to_correct_for(self, current_t, remove=False):
         to_return = []
         for stim in self.last_seen_stims:
-            if np.isclose(stim.t + self.stim_delay, current_t, atol=self.dt/20):
+            if np.isclose(stim.t + self.stim_delay, current_t, atol=self.dt/20, rtol=0):
                 to_return.append(stim)
 
         if remove:
