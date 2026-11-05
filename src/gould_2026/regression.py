@@ -121,6 +121,9 @@ _loo_mse_and_grad = jax.jit(jax.value_and_grad(_loo_mse, argnums=1))
 
 class KernelRegressor:
     def __init__(self, length_scales=(1e-1,1e-1,1e-9), maxlen=100, input_names=('stim_location', 'stim_vector', 'stim_time'), reweight_every=1, rng=None, adam_lr=0.01, log_level=0):
+        if maxlen < 3:
+            raise ValueError("maxlen must be at least 3")
+
         self.maxlen = maxlen
         self.input_histories = None
         self.output_history = None
@@ -143,16 +146,22 @@ class KernelRegressor:
         if any([numpy.any(~numpy.isfinite(sub_x)) for sub_x in x]) or numpy.any(~numpy.isfinite(y)):
             return
 
+        if self.input_histories is not None:
+            if len(x) != len(self.input_histories):
+                raise ValueError(f"expected {len(self.input_histories)} input features, got {len(x)}")
+            for history, sub_x in zip(self.input_histories, x, strict=True):
+                if numpy.asarray(sub_x).size != history.shape[1]:
+                    raise ValueError(f"expected input feature size {history.shape[1]}, " + f"got {numpy.asarray(sub_x).size}")
+
         if self.log_level >= 2:
             pred = y - self.predict(x)
-            if isinstance(y, ArrayWithTime) and isinstance(y, ArrayWithTime):
+            if isinstance(x, ArrayWithTime) and isinstance(y, ArrayWithTime):
                 warnings.warn('ambiguous case: both x and y are ArrayWithTime, using y')
                 pred = ArrayWithTime.from_transformed_data(pred, y)
             elif isinstance(y, ArrayWithTime):
                 pred = ArrayWithTime.from_transformed_data(pred, y)
             elif isinstance(x, ArrayWithTime):
                 pred = ArrayWithTime.from_transformed_data(pred, x)
-            pred = ArrayWithTime.from_transformed_data(pred, y)
             self.log['preq_errors'].append(pred)
 
         if self.input_histories is None:
