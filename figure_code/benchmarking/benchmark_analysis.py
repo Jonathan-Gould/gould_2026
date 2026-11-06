@@ -2,6 +2,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
 import pandas as pd
+from gould_2026.datasets import Odoherty21Dataset
+
 
 matplotlib.use('QtAgg')
 
@@ -14,18 +16,23 @@ except ModuleNotFoundError:
         df['autoreg_update'] = df.sr_update[stim_reg_updated == 0]
         df['stimreg_update'] = df.sr_update[stim_reg_updated != 0]
         df = df[df.columns[np.argsort(df.max(axis=0))[::-1]]]
-        df = df.loc[500:]
+        # df = df.loc[500:]
         return df
 
 # %%
 df = load_df('output/benchmark_prosvd_kf.csv')
 
-
+d = Odoherty21Dataset()
 
 # %%
 fig, ax = plt.subplots()
-columns = ['stim_design',  'sr_update', 'autoreg_update']
+columns = ['sr_update', 'autoreg_update']
 ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, columns])
 ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, 'stimreg_update'], '.')
-# ax.semilogy()
-ax.legend(columns + ['stimreg_update'])
+ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, 'stim_design'], '.')
+ax.semilogy()
+ax.set_ylim(2e-4)
+ax.axhline(d.neural_data.dt, color='k', linestyle='--')
+ax.axhline(d.neural_data.dt*2, color='k')
+ax.axhline(d.neural_data.dt*3, color='k')
+ax.legend(columns + ['stimreg_update', 'stim_design', r'$\Delta t$'])

@@ -47,8 +47,8 @@ class StimDesigner:
             min_radius=0.,
             eps1=10 ** -4.5,
             eps2=1e-5,
-            n_random=1,
-            n_previous=100,
+            n_random=3,
+            n_previous=12,
 
     ):
         self.rng_seed = rng_seed
@@ -81,12 +81,6 @@ class StimDesigner:
             lam_1 = 0
 
         us_to_try = []
-        for _ in range(self.n_random):
-            if positive_constrained:
-                u = rng.uniform(size=(u_dimension,)) * .1
-            else:
-                u = rng.normal(size=(u_dimension,)) * 1 / (10 * numpy.sqrt(12))
-            us_to_try.append(u)
 
         previous_performances = []
         if self.n_previous > 0 and previous_us is not None:
@@ -94,6 +88,14 @@ class StimDesigner:
                 previous_performances.append(_objective(u,v,u_to_s_function,lam_1, self.max_l0_norm, eps1=self.eps1, eps2=self.eps2))
             for i in numpy.argsort(previous_performances)[:self.n_previous]:
                 us_to_try.append(previous_us[i])
+
+        for _ in range(self.n_random):
+            if positive_constrained:
+                u = rng.uniform(size=(u_dimension,)) * .1
+            else:
+                u = rng.normal(size=(u_dimension,)) * 1 / (10 * numpy.sqrt(12))
+            us_to_try.append(u)
+
 
 
         results = []

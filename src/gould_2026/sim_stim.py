@@ -286,6 +286,8 @@ class SimStimConfig:
     init_optimization_method: OptimizationMethod = OptimizationMethod.RANDOM_MANY_NEURONS
     enable_behavior: bool = False
     beh_reg_len: int = 2000
+    optimization_n_previous: int = 12
+    optimization_n_random: int = 3
 
     def update(self, **kwargs):
         return replace(copy.deepcopy(self), **kwargs)
@@ -337,6 +339,8 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
         rng_seed=other_rng.integers(2 ** 32),
         should_log=True,
         optimization_method=config.optimization_method,
+        n_previous=config.optimization_n_previous,
+        n_random=config.optimization_n_random,
     )
 
     stim_timer = StimTimer(

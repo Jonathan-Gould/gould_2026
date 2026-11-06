@@ -11,16 +11,13 @@ sudo nmcli networking off
 ping 8.8.8.8 # test if networking is really off
 
 mamba activate gould_2026
+which python
 
 make -B -n output/benchmark_prosvd_kf.csv
 
-# sudo nice -n -20 
-
-export JAX_PLATFORMS=cpu
-export JAX_ENABLE_X64=True
+sudo nice -n -20 su jgould -c "/home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd"
 
 python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd
-
 
 sudo nmcli networking on
 ```

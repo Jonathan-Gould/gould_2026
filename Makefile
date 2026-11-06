@@ -322,7 +322,7 @@ output/benchmark_prosvd_kf.csv:
 	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type prosvd
 
 
-output/benchmark_single_trace.svg: output/benchmark_prosvd_kf.csv
+output/benchmark_single_trace.svg:
 	$(COMMAND) figure_code/benchmarking/benchmark_single_trace.py --input output/benchmark_prosvd_kf.csv --output $@
 #output/benchmark_heatmap_table.svg:
 #	$(COMMAND) figure_code/benchmarking/benchmark_heatmap_table.py --output $@
