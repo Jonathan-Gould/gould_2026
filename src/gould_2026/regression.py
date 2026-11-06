@@ -113,10 +113,11 @@ def _loo_squared_error(idx, log_length_scales, input_histories, output_history, 
     return jnp.sum(jnp.square(y_hat - y_i))
 
 _batched_loo_squared_error = jax.vmap(_loo_squared_error, in_axes=(0, None, None, None, None))
-def _loo_mse(sample, log_length_scales, input_histories, output_history, valid):
-    return jnp.mean(_batched_loo_squared_error(sample, log_length_scales, input_histories, output_history, valid))
+def _loo_mse(sample, sample_valid, log_length_scales, input_histories, output_history, valid):
+    errors = _batched_loo_squared_error(sample, log_length_scales, input_histories, output_history, valid)
+    return jnp.sum(jnp.where(sample_valid, errors, 0.0)) / jnp.sum(sample_valid)
 
-_loo_mse_and_grad = jax.jit(jax.value_and_grad(_loo_mse, argnums=1))
+_loo_mse_and_grad = jax.jit(jax.value_and_grad(_loo_mse, argnums=2))
 
 
 class KernelRegressor:
@@ -183,11 +184,14 @@ class KernelRegressor:
 
         if self.n_observed < 5:
             return
-        sample_size = min(self.n_observed, self.loo_max_sample_size)
-        sample = self.rng.permutation(min(self.n_observed, self.maxlen))[:sample_size]
+        batch_size = min(self.loo_max_sample_size, self.maxlen)
+        sample = self.rng.permutation(min(self.n_observed, self.maxlen))[:batch_size]
+        sample_size = len(sample)
+        sample = numpy.pad(sample, (0, batch_size - sample_size))
+        sample_valid = numpy.arange(batch_size) < sample_size
         _, batched_loo_mse_and_grad = self._bind_eval_fns()
 
-        loss, grad = batched_loo_mse_and_grad(sample, self.log_length_scales)
+        loss, grad = batched_loo_mse_and_grad(sample, sample_valid, self.log_length_scales)
         updates, self._opt_state = self._opt.update(grad, self._opt_state, self.log_length_scales)
         self.log_length_scales = optax.apply_updates(self.log_length_scales, updates)
         self.log['log_length_scales'].append(numpy.array(self.log_length_scales))
@@ -207,7 +211,7 @@ class KernelRegressor:
             def h(x):
                 return numpy.array([[numpy.nan]])
             f = h
-            loo_mse_and_grad = lambda sample, log_length_scales: (numpy.nan, numpy.zeros_like(log_length_scales))
+            loo_mse_and_grad = lambda sample, sample_valid, log_length_scales: (numpy.nan, numpy.zeros_like(log_length_scales))
 
         else:
             valid = numpy.arange(self.maxlen)
@@ -217,7 +221,7 @@ class KernelRegressor:
             output_history = jnp.array(self.output_history)
 
             f = Partial(_predict, input_histories=input_histories, output_history=output_history, valid=valid, log_length_scales=self.log_length_scales)
-            loo_mse_and_grad = lambda sample, log_length_scales=self.log_length_scales: _loo_mse_and_grad(sample, log_length_scales, input_histories, output_history, valid)
+            loo_mse_and_grad = lambda sample, sample_valid, log_length_scales=self.log_length_scales: _loo_mse_and_grad(sample, sample_valid, log_length_scales, input_histories, output_history, valid)
 
         return f, loo_mse_and_grad
 
