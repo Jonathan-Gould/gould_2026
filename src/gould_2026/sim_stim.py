@@ -13,10 +13,10 @@ import numpy as np
 from tqdm import auto as tqdm
 from tqdm.auto import tqdm
 from contextlib import nullcontext
+import pandas as pd
 
 from .estimator import Pipeline, CenteringEstimator, KernelSmoother, ArrayWithTime
 from .stim_regressor import StimRegressor
-from .dimension_reduction.ica import mmICA
 from .dimension_reduction.jpca import sjPCA
 from .dimension_reduction.prosvd import proSVD
 from .regression import KernelRegressor
@@ -128,10 +128,6 @@ def calculate_equivalent_projection_matrix(pro, last_dim_red_object):
                 U = None
             if U is not None:
                 equivalent_projection_matrix = equivalent_projection_matrix @ U
-        elif isinstance(last_dim_red_object, mmICA):
-            W = last_dim_red_object.W
-            if W is not None:
-                equivalent_projection_matrix = equivalent_projection_matrix @ W.T
         else:
             raise ValueError()
     return equivalent_projection_matrix
@@ -299,6 +295,7 @@ class SimulationResult(NamedTuple):
     sr: StimRegressor
     stim_designer: StimDesigner
     log: dict
+    timing_df: pd.DataFrame
     config: SimStimConfig
 
 @save_to_cache('run_sim_stim', location='/mnt/data/gould_2026_cache/')
@@ -376,8 +373,6 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
         last_dim_red_object = None
     elif config.last_dim_red == 'sjpca':
         last_dim_red_object = sjPCA()
-    elif config.last_dim_red == 'mmica':
-        last_dim_red_object = mmICA()
     else:
         raise ValueError()
 
@@ -529,7 +524,9 @@ def run_sim_stim(input_array, rng, config = SimStimConfig(), behavioral_data = A
 
     log['behavior_regressor'] = behavior_regressor
 
-    return SimulationResult(sr=sr, stim_designer=stim_designer, log=log, config=config)
+    timing_df = pd.DataFrame({k:v for k,v in timing_log.__dict__.items() if isinstance(v, list)})
+
+    return SimulationResult(sr=sr, stim_designer=stim_designer, log=log, timing_df=timing_df, config=config)
 
 
 def run_simulations(data, rng, to_run, n_runs=1, show_tqdm=False) -> dict[str, list[SimulationResult]]:

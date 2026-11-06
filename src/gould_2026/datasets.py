@@ -319,7 +319,6 @@ def generate_circle_embedded_in_high_d(rng, m=1000, n=4, stddev=1, transitions_p
 
 
 class DandiDataset:
-    # TODO: should name be DANDIDataset?
     automatically_downloadable = True
 
     @property

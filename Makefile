@@ -1,5 +1,3 @@
-export JAX_ENABLE_X64=1
-
 .PHONY: all
 TARGETS := $(shell grep -E '^output/' Makefile | cut -d: -f1 | sort -u)
 all: $(TARGETS)
@@ -320,33 +318,11 @@ output/ss_1step_vjf.png:
 
 
 
-#output/benchmark_prosvd_kf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type prosvd --pred_type kf
-#output/benchmark_prosvd_bw.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type prosvd --pred_type bw
-#output/benchmark_prosvd_vjf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type prosvd --pred_type vjf
-#output/benchmark_sjpca_kf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type sjpca --pred_type kf
-#output/benchmark_sjpca_bw.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type sjpca --pred_type bw
-#output/benchmark_sjpca_vjf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type sjpca --pred_type vjf
-#output/benchmark_mmica_kf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type mmica --pred_type kf
-#output/benchmark_mmica_bw.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type mmica --pred_type bw
-#output/benchmark_mmica_vjf.csv:
-#	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type mmica --pred_type vjf
-#
-#output/benchmark_single_trace.svg: output/benchmark_sjpca_bw.csv
-#	$(COMMAND) figure_code/benchmarking/benchmark_single_trace.py --input output/benchmark_sjpca_bw.csv --output $@
-#
+output/benchmark_prosvd_kf.csv:
+	$(COMMAND) figure_code/benchmarking/record_benchmark_run.py --output $@ --dimred_type prosvd
+
+
+output/benchmark_single_trace.svg: output/benchmark_prosvd_kf.csv
+	$(COMMAND) figure_code/benchmarking/benchmark_single_trace.py --input output/benchmark_prosvd_kf.csv --output $@
 #output/benchmark_heatmap_table.svg:
 #	$(COMMAND) figure_code/benchmarking/benchmark_heatmap_table.py --output $@
-
-
-output/nonrotational_dynamics.svg:
-	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) -p output1 $@ -p output2 output/nonrotational_dynamics_sjpca_discovered_space.svg figure_code/simulation_plots/nonrotational_dynamics.ipynb /tmp/output.ipynb
-

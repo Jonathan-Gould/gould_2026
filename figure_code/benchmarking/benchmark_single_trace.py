@@ -1,5 +1,15 @@
-from benchmark_heatmap_table import load_df
 import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
+
+def load_df(file):
+    df = pd.read_csv(file)
+    stim_reg_updated = df['stim_reg_updated']
+    df['autoreg_update'] = df.sr_update[stim_reg_updated == 0]
+    df['stimreg_update']= df.sr_update[stim_reg_updated != 0]
+    df = df[df.columns[np.argsort(df.max(axis=0))[::-1]]]
+    df = df.loc[500:]
+    return df
 
 if __name__ == '__main__':
     import argparse
