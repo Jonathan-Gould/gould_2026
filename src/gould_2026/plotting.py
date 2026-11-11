@@ -58,6 +58,23 @@ def use_paper_plot_context():
     plt.rcParams.update(rcParams)
 
 
+def adjust_hsv(color, h=0, s=0, v=0):
+    """Adjust a Matplotlib color by hue degrees and saturation/value percentage points.
+
+    Hue wraps around; saturation and value are clipped to 0-100. The returned
+    color is an RGBA hex string, preserving the input's alpha.
+    """
+    red, green, blue, alpha = mcolors.to_rgba(color)
+    hue, saturation, value = mcolors.rgb_to_hsv((red, green, blue))
+    hsv = (
+        (hue + h / 360) % 1,
+        np.clip(saturation + s / 100, 0, 1),
+        np.clip(value + v / 100, 0, 1),
+    )
+    rgb = mcolors.hsv_to_rgb(hsv)
+    return mcolors.to_hex((*rgb, alpha), keep_alpha=True)
+
+
 overused_red = '#ca1469ff'
 
 black = '#000000'
@@ -76,9 +93,9 @@ class Palette(str, Enum):
     blind = neutral_gray
 
     # open vs closed loop
-    open_trivial = stim_color
-    open_nontrivial = stim_color
-    closed_nontrivial = stim_color
+    open_trivial = adjust_hsv(stim_color, h=0, s=0, v=0)
+    open_nontrivial = adjust_hsv(stim_color, h=0, s=-50, v=0)
+    closed_nontrivial = adjust_hsv(stim_color, h=0, s=50, v=0)
     random_trivial = stim_color
 
     # sim-stim targets
