@@ -74,6 +74,8 @@ def make_table_over_target_type(n_runs, stim_direction_types, rng_seed=0):
                 OptimizationMethod.LBFGS_POSITIVE_CONSTRAINED,
                 OptimizationMethod.LBFGS_UNCONSTRAINED,
                 OptimizationMethod.RANDOM_MANY_NEURONS,
+                OptimizationMethod.RANDOM_DENSE_GAUSSIAN,
+                OptimizationMethod.RANDOM_ABS_GAUSSIAN,
             ]:
                 to_run[f'{optimization_method} {stim_direction_type} {closed}'] = inner_common.update(true_S=StimResponseType.IDENTITY, optimization_method=optimization_method, u_to_s_model_type=u_to_s_model_type)
     sims = run_simulations(data=data, rng=rng, to_run=to_run, n_runs=n_runs, show_tqdm=True)

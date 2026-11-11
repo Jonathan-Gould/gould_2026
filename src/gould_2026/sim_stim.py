@@ -234,7 +234,7 @@ def sim_stim_design_stim(stim_designer: StimDesigner, sr, stim_magnitude, desire
         designed_stim = stim_designer.design_stim(desired_stim, u_to_s_function=u_to_s_function, u_dimension=equivalent_projection_matrix.shape[0], previous_us=previous_us)
     elif optimization_method == OptimizationMethod.CHEAT_LOWD_VEC:
         designed_stim = stim_designer.design_stim(desired_stim, equivalent_projection_matrix=equivalent_projection_matrix)
-    elif optimization_method in {OptimizationMethod.RANDOM_MANY_NEURONS, OptimizationMethod.RANDOM_SINGLE_NEURONS, OptimizationMethod.RANDOM_DENSE_GAUSSIAN}:
+    elif optimization_method in {OptimizationMethod.RANDOM_MANY_NEURONS, OptimizationMethod.RANDOM_SINGLE_NEURONS, OptimizationMethod.RANDOM_DENSE_GAUSSIAN, OptimizationMethod.RANDOM_ABS_GAUSSIAN}:
         designed_stim = stim_designer.design_stim(desired_stim, equivalent_projection_matrix=equivalent_projection_matrix, optimization_method=optimization_method)
     else:
         raise ValueError()

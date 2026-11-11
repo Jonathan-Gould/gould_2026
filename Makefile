@@ -8,8 +8,10 @@ all: $(TARGETS)
 
 # COMMAND := /home/jgould/miniconda3/envs/gould_2026/bin/coverage run --parallel-mode
 # PAPERMILL_COMMAND := /home/jgould/miniconda3/envs/gould_2026/bin/coverage run --parallel-mode -m papermill
-COMMAND := timeout 60s python
-PAPERMILL_COMMAND := timeout 60s python -m papermill
+#COMMAND := timeout 60s python
+#PAPERMILL_COMMAND := timeout 60s python -m papermill
+COMMAND := python
+PAPERMILL_COMMAND := python -m papermill
 
 SIM_N_RUNS := 1
 
@@ -59,17 +61,6 @@ output/compare_opt_by_target.svg:
 		-p output1_violinplots $@ \
 		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
 
-
-output/compare_opt_by_target_closed.svg:
-	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) \
-		-p closed True \
-		-p optimization_method lbfgs \
-		-p n_runs $(SIM_N_RUNS) \
-		-p output1_violinplots $@ \
-		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
-
-
 output/compare_opt_by_target_positive_constrained.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
 	$(PAPERMILL_COMMAND) \
@@ -88,24 +79,67 @@ output/compare_opt_by_target_unconstrained.svg:
 		-p output1_violinplots $@ \
 		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
 
+output/compare_opt_by_target_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) \
+		-p closed True \
+		-p optimization_method lbfgs \
+		-p n_runs $(SIM_N_RUNS) \
+		-p output2_with_controls $@ \
+		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
+
+output/compare_opt_by_target_positive_constrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) \
+		-p closed True \
+		-p optimization_method lbfgs_positive_constrained \
+		-p n_runs $(SIM_N_RUNS) \
+		-p output2_with_controls $@ \
+		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
+
+output/compare_opt_by_target_unconstrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) \
+		-p closed True \
+		-p optimization_method lbfgs_unconstrained \
+		-p n_runs $(SIM_N_RUNS) \
+		-p output2_with_controls $@ \
+		figure_code/simulation_plots/target_comparison.ipynb /tmp/output.ipynb
+
 
 output/starburst_constrained.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) -p output $@ -p condition constrained figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+	$(PAPERMILL_COMMAND) -p output $@ -p condition constrained -p closed False figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
 
 output/starburst_unconstrained.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) -p output $@ -p condition unconstrained figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+	$(PAPERMILL_COMMAND) -p output $@ -p condition unconstrained -p closed False figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
 
 output/starburst_positive_constrained.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) -p output $@ -p condition positive_constrained figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+	$(PAPERMILL_COMMAND) -p output $@ -p condition positive_constrained -p closed False figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
 
 output/starburst_sparse_constrained.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
-	$(PAPERMILL_COMMAND) -p output $@ -p condition sparse_constrained figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+	$(PAPERMILL_COMMAND) -p output $@ -p condition sparse_constrained -p closed False figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
 
-starburst_panels: output/starburst_constrained.svg output/starburst_unconstrained.svg output/starburst_positive_constrained.svg output/starburst_sparse_constrained.svg
+output/starburst_constrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) -p output $@ -p condition constrained -p closed True figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+
+output/starburst_unconstrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) -p output $@ -p condition unconstrained -p closed True figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+
+output/starburst_positive_constrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) -p output $@ -p condition positive_constrained -p closed True figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+
+output/starburst_sparse_constrained_closed.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/simulation_plots; \
+	$(PAPERMILL_COMMAND) -p output $@ -p condition sparse_constrained -p closed True figure_code/simulation_plots/starburst.ipynb /tmp/output.ipynb
+
+starburst_panels: output/starburst_constrained.svg output/starburst_unconstrained.svg output/starburst_positive_constrained.svg output/starburst_sparse_constrained.svg output/starburst_constrained_closed.svg output/starburst_unconstrained_closed.svg output/starburst_positive_constrained_closed.svg output/starburst_sparse_constrained_closed.svg
 
 # fig:toy
 output/learn_s_hat_toy_1step_baffled.svg:

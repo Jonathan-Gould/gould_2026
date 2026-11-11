@@ -33,6 +33,7 @@ class OptimizationMethod(str, Enum):
     CHEAT_LOWD_VEC = 'cheat_lowd_vec'
     RANDOM_SINGLE_NEURONS = 'cheat_highd_vec_single_neurons'
     RANDOM_MANY_NEURONS = 'cheat_highd_vec_many_neurons'
+    RANDOM_ABS_GAUSSIAN = 'cheat_highd_vec_abs_neurons'
     RANDOM_DENSE_GAUSSIAN = 'cheat_highd_vec_dense_gaussian'
 
 
@@ -173,6 +174,10 @@ class StimDesigner:
                 u[self.rng.choice(u_dimension, size=self.max_l0_norm, replace=False)] = 1
             case OptimizationMethod.RANDOM_DENSE_GAUSSIAN:
                 u = self.rng.normal(size=(u_dimension,))
+                u = u / numpy.abs(u).max()
+            case OptimizationMethod.RANDOM_ABS_GAUSSIAN:
+                u = self.rng.normal(size=(u_dimension,))
+                u = numpy.abs(u)
                 u = u / numpy.abs(u).max()
             case _:
                 raise ValueError()
