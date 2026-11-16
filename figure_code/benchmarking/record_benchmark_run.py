@@ -64,16 +64,14 @@ def main():
     try:
         neural_data = get_dataset()
         sim_result = run_sim_stim(neural_data, np.random.default_rng(seed), config, _recalculate_cache_value=True)
-        print(f"{sim_result.log['timing_log'].init_time = }")
-        print(f"{sim_result.log['timing_log'].loop_time = }")
         row['jax_backend'] = jax.default_backend()
         row['jax_dtype'] = str(jax.numpy.array([1.0], dtype=jax.numpy.float64).dtype)
-        print(f"jax backend = {row['jax_backend']}")
-        print(f"jax dtype = {row['jax_dtype']}")
         sim_result.timing_df.to_csv(timing_path, index=False)
         row['timing_file'] = str(timing_path.resolve())
         shutil.copyfile(timing_path, args.output)
         row['status'] = 'success'
+        print(f"max: {sim_result.timing_df['per_loop'].max()*1000}")
+        print(f"avg: {sim_result.timing_df['per_loop'].mean()*1000}")
     except Exception as exc:
         row['error'] = f'{type(exc).__name__}: {exc}'
         raise

@@ -20,7 +20,7 @@ except ModuleNotFoundError:
         return df
 
 # %%
-df = load_df('output/benchmark_prosvd_kf.csv')
+df = load_df('/home/jgould/Documents/gould_2026/code/output/benchmark_prosvd_kf.102008f904b74878892c4f7f04d3bccb.csv')
 
 d = Odoherty21Dataset()
 
@@ -30,7 +30,7 @@ columns = ['sr_update', 'autoreg_update']
 ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, columns])
 ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, 'stimreg_update'], '.')
 ax.plot(df.loc[:, 'in_sim_time'], df.loc[:, 'stim_design'], '.')
-ax.semilogy()
+# ax.semilogy()
 ax.set_ylim(2e-4)
 ax.axhline(d.neural_data.dt, color='k', linestyle='--')
 ax.axhline(d.neural_data.dt*2, color='k')
