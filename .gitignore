@@ -7,6 +7,8 @@ scripts/*
 *.pkl
 *.csv
 *.svg
+*.ipynb
+*.lock
 
 *.mp4
 *.db

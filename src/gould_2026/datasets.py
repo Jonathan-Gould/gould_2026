@@ -683,7 +683,7 @@ class Naumann24uDataset:
                 for s in self.input_streams:
                     yield ArrayWithTime(rng.normal(size=(10, DIM)),i), s
 
-    def __init__(self, sub_dataset_identifier=sub_datasets[0], beh_type='angle'):
+    def __init__(self, sub_dataset_identifier:int | str=sub_datasets[0], beh_type='angle'):
         if isinstance(sub_dataset_identifier, int):
             sub_dataset_identifier = self.sub_datasets[sub_dataset_identifier]
         self.sub_dataset = sub_dataset_identifier

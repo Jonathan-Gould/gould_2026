@@ -1,0 +1,1 @@
+This project uses the conda environment `gould_2026`; if you're trying to execute code on an ubuntu machine with the hostname `tycho`, there is a mamba binary at `/home/jgould/miniconda3/bin/mamba` you can use.
