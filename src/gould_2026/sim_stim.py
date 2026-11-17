@@ -257,7 +257,7 @@ def sim_stim_design_stim(stim_designer: StimDesigner, sr, stim_magnitude, desire
 class SimStimConfig:
     autoreg: Callable = StreamingKalmanFilter
     isi_generator: Iterable[float]  = (1.,)
-    exit_time: float = 60
+    exit_time: float = np.inf
     decay_rate: float = .8
     prosvd_k: int = 10
     stim_magnitude: float = 10

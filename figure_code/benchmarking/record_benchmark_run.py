@@ -7,7 +7,7 @@ import shutil
 import uuid
 import warnings
 
-from benchmark_environment_utils import git_metadata, read_metadata_file, runtime_metadata, package_versions, json_value, append_manifest, THREAD_ENV
+from benchmark_environment_utils import git_metadata, read_metadata_file, runtime_metadata, package_versions, json_value, append_manifest, THREAD_ENV, networking_state
 
 import numpy as np
 import jax
@@ -60,6 +60,7 @@ def main():
         'benchmark_config': json_value(asdict(config)), 'random_seed': seed,
         'versions': json_value(package_versions(errors)),
         'jax_backend': '', 'jax_dtype': '', 'metadata_errors': '',
+        'networking': networking_state(errors),
     }
     try:
         neural_data = get_dataset()

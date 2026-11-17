@@ -34,8 +34,9 @@ which python
 
 make -B -n output/benchmark_prosvd_kf.csv # this just gets the command to run for this repo
 
-sudo nice -n -20 su jgould -c "JAX_ENABLE_X64=True JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 8-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd"
-JAX_ENABLE_X64=True JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 8-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd
+# nice, cpus, each threads
+sudo nice -n -20 su jgould -c "JAX_ENABLE_X64=False JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd"
+JAX_ENABLE_X64=False JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 8-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd
 
 sudo nmcli networking on
 reboot

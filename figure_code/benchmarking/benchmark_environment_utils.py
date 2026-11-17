@@ -17,7 +17,8 @@ THREAD_ENV = ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
 MANIFEST_FIELDS = ('run_id', 'timestamp_utc', 'status', 'error', 'timing_file',
                    'output_file', 'git_commit', 'git_dirty', 'boot_cmdline',
                    'runtime_state', 'thread_environment', 'benchmark_config',
-                   'random_seed', 'versions', 'jax_backend', 'jax_dtype', 'metadata_errors')
+                   'random_seed', 'versions', 'jax_backend', 'jax_dtype', 'metadata_errors',
+                   'networking')
 
 
 
@@ -66,6 +67,20 @@ def systemd_state(unit, errors):
     if state in {'active', 'inactive', 'failed', 'activating', 'deactivating', 'reloading'}:
         return state
     errors.append(f"systemctl {unit}: {result.stderr.strip() or state or 'no status'}")
+    return None
+
+
+def networking_state(errors):
+    try:
+        result = subprocess.run(['nmcli', 'networking'], check=True, capture_output=True,
+                                text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        errors.append(f'nmcli networking: {exc}')
+        return None
+    state = result.stdout.strip()
+    if state in {'enabled', 'disabled'}:
+        return state
+    errors.append(f'nmcli networking: unexpected status {state!r}')
     return None
 
 
