@@ -19,6 +19,9 @@ lscpu -e # use the cores with the highest MAXMHZ
 ```bash
 lscpu -e=CPU,CORE,ONLINE # check which are online and which are hyperthreaded
 
+cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+cat /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference
+
 echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
 echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference
 
@@ -34,8 +37,17 @@ which python
 
 make -B -n output/benchmark_prosvd_kf.csv # this just gets the command to run for this repo
 
-# nice, cpus, each threads
-sudo nice -n -20 su jgould -c "JAX_ENABLE_X64=False JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 0-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd"
+# %%
+
+for i in 0-11 8,10 8-11; do
+  for j in 1 2 4; do
+    for k in {1..2}; do
+      echo sudo nice -n -20 su jgould -c "JAX_ENABLE_X64=False JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=$j taskset -c $i /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd"  
+    done
+  done
+done
+# %%
+
 JAX_ENABLE_X64=False JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 8-11 /home/jgould/miniconda3/envs/gould_2026/bin/python figure_code/benchmarking/record_benchmark_run.py --output output/benchmark_prosvd_kf.csv --dimred_type prosvd
 
 sudo nmcli networking on
