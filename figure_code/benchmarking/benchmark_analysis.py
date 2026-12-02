@@ -56,16 +56,18 @@ fig, ax = plt.subplots()
 
 ax.scatter(df['stim_design'], df2['stim_design'])
 ax.loglog()
+ax.set_xlabel('stim_design time (ms) - run 1')
+ax.set_ylabel('stim_design time (ms) - run 2')
 # %%
-fig, ax = plt.subplots()
-s = df['stim_reg_updated']
+fig, ax = plt.subplots(figsize=(12, 6), constrained_layout=True)
+s = ~df['stim_reg_updated']
 # ax.plot(df.loc[s, 'in_sim_time'], df.loc[s, 'sr_update'], '.C0', label='sr_update', ms=10)
 ax.plot(df.loc[s, 'in_sim_time'], df.loc[s, 'autoreg_update'], '.C1', label='autoreg_update')
 ax.plot(df.loc[s, 'in_sim_time'], df.loc[s, 'stimreg_update'], '.C2', label='stimreg_update')
 ax.plot(df.loc[s, 'in_sim_time'], df.loc[s, 'stim_design'], '.C3', label='stim_design')
 ax.plot(df.loc[s, 'in_sim_time'], df.loc[s, 'dimension_reduction'], '.C4', label='dimension_reduction')
 ax.semilogy()
-ax.axhline(d.neural_data.dt, color='k', linestyle='--', label=r'$\Delta t$')
+ax.axhline(d.neural_data.dt*1000, color='k', linestyle='--', label=r'$\Delta t$')
 ax.axhline(d.neural_data.dt*2*1000, color='k')
 ax.axhline(d.neural_data.dt*3*1000, color='k')
 ax.legend()

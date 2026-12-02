@@ -235,6 +235,7 @@ output/daie21_1step.svg:
 output/draelos25_1step.svg:
 	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/behavior; \
 	$(PAPERMILL_COMMAND) \
+	-p dataset_n 1 \
 	-p output1 output/draelos25_1step.svg \
 	-p output2 output/draelos25_stim_locations.svg \
 	-p output3 output/draelos25_low_and_low_d_response.svg \
@@ -245,6 +246,25 @@ output/draelos25_1step.svg:
 	-p output10_inferred_stim_response_map output/draelos25_inferred_stim_response_map.png \
 	-p output11_individual_stims output/draelos25_individual_stims.svg \
 	-p output12_manifold_colorbar output/draelos25_manifold_colorbar.svg \
+	 figure_code/behavior/draelos25.ipynb /tmp/output.ipynb
+
+
+output/draelos25_sub_dataset_0_1step.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/behavior; \
+	$(PAPERMILL_COMMAND) \
+	-p dataset_n 0 \
+	-p output8_quiver_plot output/draelos25_sub_dataset_0_quiver_plot.svg \
+	-p output9_mantel_hist output/draelos25_sub_dataset_0_mantel_hist.svg \
+	-p output10_inferred_stim_response_map output/draelos25_sub_dataset_0_inferred_stim_response_map.png \
+	 figure_code/behavior/draelos25.ipynb /tmp/output.ipynb
+
+output/draelos25_sub_dataset_2_1step.svg:
+	export PYTHONPATH=PYTHONPATH:$(CURDIR)/figure_code/behavior; \
+	$(PAPERMILL_COMMAND) \
+	-p dataset_n 2 \
+	-p output8_quiver_plot output/draelos25_sub_dataset_2_quiver_plot.svg \
+	-p output9_mantel_hist output/draelos25_sub_dataset_2_mantel_hist.svg \
+	-p output10_inferred_stim_response_map output/draelos25_sub_dataset_2_inferred_stim_response_map.png \
 	 figure_code/behavior/draelos25.ipynb /tmp/output.ipynb
 
 # fig:closed
