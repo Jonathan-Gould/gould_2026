@@ -218,16 +218,26 @@ def make_scatter_violin(df, keys, pairs=None, palette=None, markers=None, xticks
         annotator.apply_and_annotate()
     return fig
 
-def make_latent_quiver(latent_1, latent_2, pre_points, latent_deltas, cmap_f, delta_scale=1, too_short_cutoff=0):
-    fig, ax = plt.subplots(figsize=np.array([1.5, 1.5]), constrained_layout=True)
-    ax.scatter(latent_1, latent_2, c='gray', alpha=0.4, s=LINEWIDTH* 2/1.5, rasterized=True)
+def make_latent_quiver(latents, pre_points, latent_deltas, cmap_f, delta_scale=1, too_short_cutoff=0, e0=None, e1=None, manual_colors=None):
+    if manual_colors is None:
+        manual_colors = [None] * len(pre_points)
+    if e0 is None or e1 is None:
+        e0 = np.zeros(latents.shape[1])
+        e1 = np.zeros(latents.shape[1])
+        e0[0] = 1
+        e1[1] = 1
 
-    for pre_point, delta in zip(pre_points, latent_deltas):
-        angle = np.atan2(delta[1], delta[0]) * 180/np.pi
-        color=cmap_f(angle)
+    basis = np.column_stack([e0, e1])
+    fig, ax = plt.subplots(figsize=np.array([1.5, 1.5]), constrained_layout=True)
+    ax.scatter(latents @ e0, latents @ e1, c='gray', alpha=0.4, s=LINEWIDTH* 2/1.5, rasterized=True)
+
+    for pre_point, delta, color in zip(pre_points @ basis, latent_deltas @ basis, manual_colors):
+        if color is None:
+            angle = np.atan2(delta[1], delta[0]) * 180/np.pi
+            color=cmap_f(angle)
         delta = delta * delta_scale
 
-        if np.linalg.norm(delta[:2]) > too_short_cutoff:
+        if np.linalg.norm(delta[:2]) > too_short_cutoff*delta_scale:
             ax.quiver(pre_point[0], pre_point[1], delta[0], delta[1], angles='xy', scale_units='xy', scale=1.5, width=.007, color=color)
         else:
             ax.scatter(pre_point[0], pre_point[1], s=5/1.5 * LINEWIDTH, color=color)
@@ -239,8 +249,7 @@ def make_latent_quiver(latent_1, latent_2, pre_points, latent_deltas, cmap_f, de
 
     return fig, ax
 
-def make_pred_heatmap_after_quiver(latent_0, latent_1, quiver_axis, f,cmap_f, center, e1, e2):
-    depth = 100
+def make_pred_heatmap_after_quiver(latents, quiver_axis, f, cmap_f, center, e0, e1, depth=100):
     x_edges = np.linspace(quiver_axis[0], quiver_axis[1], depth + 1)
     y_edges = np.linspace(quiver_axis[2], quiver_axis[3], depth + 1)
     x = np.convolve(x_edges, [.5, .5], 'valid')
@@ -248,18 +257,18 @@ def make_pred_heatmap_after_quiver(latent_0, latent_1, quiver_axis, f,cmap_f, ce
 
     k = 10
 
-    points = np.array(np.meshgrid(x, y)).T @ np.vstack([e1, e2]) + center
+    points = np.array(np.meshgrid(x, y)).T @ np.vstack([e0, e1]) + center
     points = points.transpose((1, 0, 2))
     predictions = f(points.reshape((-1, k)))
-    average_predictions = np.mean(predictions, axis=1)
-    angles = np.atan2(average_predictions @ e2, average_predictions @ e1) * 180 / np.pi
+    average_predictions = np.nanmean(predictions, axis=1)
+    angles = np.atan2(average_predictions @ e1, average_predictions @ e0) * 180 / np.pi
     lengths = np.linalg.norm(average_predictions[:, :2], axis=1)
     color = np.array([cmap_f(a) for a in angles])
     c = color.reshape((depth, depth, -1))
 
     fig, ax = plt.subplots(figsize=np.array([1.5, 1.5]), constrained_layout=True)
     m = ax.pcolormesh(x_edges, y_edges, c, rasterized=True)
-    ax.scatter(latent_0, latent_1, c='k', alpha=0.2, s=LINEWIDTH * 1 / 1.5)
+    ax.scatter(latents @ e0, latents @ e1, c='k', alpha=0.2, s=LINEWIDTH * 1 / 1.5)
     ax.set_xlim(x_edges.min(), x_edges.max())
     ax.axis(quiver_axis)
     ax.axis('off')
