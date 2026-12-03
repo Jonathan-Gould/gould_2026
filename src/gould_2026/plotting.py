@@ -218,7 +218,7 @@ def make_scatter_violin(df, keys, pairs=None, palette=None, markers=None, xticks
         annotator.apply_and_annotate()
     return fig
 
-def make_latent_quiver(latents, pre_points, latent_deltas, cmap_f, delta_scale=1, too_short_cutoff=0, e0=None, e1=None, manual_colors=None):
+def make_latent_quiver(latents, pre_points, latent_deltas, cmap_f, delta_scale=1, too_short_cutoff=0, e0=None, e1=None, manual_colors=None, ax=None):
     if manual_colors is None:
         manual_colors = [None] * len(pre_points)
     if e0 is None or e1 is None:
@@ -228,7 +228,10 @@ def make_latent_quiver(latents, pre_points, latent_deltas, cmap_f, delta_scale=1
         e1[1] = 1
 
     basis = np.column_stack([e0, e1])
-    fig, ax = plt.subplots(figsize=np.array([1.5, 1.5]), constrained_layout=True)
+    if ax is None:
+        fig, ax = plt.subplots(figsize=np.array([1.5, 1.5]), constrained_layout=True)
+    else:
+        fig = ax.figure
     ax.scatter(latents @ e0, latents @ e1, c='gray', alpha=0.4, s=LINEWIDTH* 2/1.5, rasterized=True)
 
     for pre_point, delta, color in zip(pre_points @ basis, latent_deltas @ basis, manual_colors):
