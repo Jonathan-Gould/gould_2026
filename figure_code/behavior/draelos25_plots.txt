@@ -1,0 +1,200 @@
+# Variables
+d = number of neurons
+k = number latent dimensions
+
+per timepoint
+    d [full neural state]
+    1 [average neural activity]
+    k [neural state]
+    2 [decoded visual stimulus]
+    k [blind kf error]
+    k [stimreg error]
+    k [predicted stim-response]
+    1 [predicted stim-response direction]
+
+per visual stim
+    1 [visual stimulus angle]
+    k [population response]
+    1 [population response magnitude]
+
+per opto stim
+    1 [time of stim]
+    1 [target neuron]
+    1 [target neuron tuning phase]
+    2 [target neuron anatomical location]
+
+    k [prediction error]
+
+    k [pre-stim population activity]
+    k [population response]
+    1 [population response magnitude]
+
+
+    1 [highest responding neuron]
+    1 [highest responding neuron tuning phase]
+    2 [highest responding neuron anatomical location]
+
+    1 [response cluster (blue/green)]
+
+    _ self-success?
+
+per neuron
+    2 [anatomical location]
+    8 [tuning curve]
+    1 [phase]
+    1 [magnitude]
+    1 [average activity level]
+
+    d [loading weights for pc1 in response space]
+
+
+
+
+# plots
+
+[t] [latent state]
+[stim time]
+
+[t] [blind kf error]
+[stim time, shifted stim time]
+
+[t] [[blind kf error], [stimreg error]]
+[stim time]
+
+[t] [[blind kf error], [stimreg error]]
+[more timing information]
+
+[stim shifts]
+[min dt between stims]
+
+[stim #] [stim #] [stim-stim distance]
+
+[blind kf error] [stimreg error]
+
+[blind kf error], [stimreg error]
+
+[pre-stim population activity] [stimreg error]
+
+[t] [neural state]
+[time of stim]
+
+[neural state]
+[neural state pre-stim]
+[neural state post-stim]
+
+
+
+[neural state] per [t]
+[neural state at stim] [population response] [population response direction] per [stim #]
+
+[neural state] per [t]
+[neural state at stim] [population response] [population response direction] per [stim #]
+
+[predicted stim-response] [sate at predicted stim time]
+
+[predicted stim-response] [stimulus for predicted stim]
+
+[neural state] [predicted stim-response direction]
+
+[neural state]
+[grid neural state] [predicted stim-response direction]
+
+[stim-stim distance] [response-response distance]
+
+[statistic null distribution]
+[test statistic]
+
+[t] [average neural activity], 
+[visual stimulus period] [visual stimulus orientation]
+
+[stim #] [neuron #] [nerual response]
+
+[t] [average neural activity]
+[opto stimulus period]
+
+[stim #] [neuron #] [nerual response]
+
+[stim #] [stim #] [stim response-stim response angle]
+
+[stim #] [stim #] [stim response-stim response euclidean distance]
+
+[visual stimulus angle] [single-neuron average response]
+# skip the Fourier decomposition
+
+[neuron peak response phase] [neuron peak response magnitude] [peak calculation method]
+
+[anatomical location] [neuron peak response phase] [peak calculation method]
+
+# skip the tuning curve method comparison
+
+[tuning phase] [tuning magnitude] (cartesian)
+
+[tuning phase] [tuning magnitude]  (polar)
+
+
+[stim #] [neuron #] [nerual response]
+
+[stim #] [neuron #] [z-scored nerual response]
+
+[neural state]
+[pre-stim state] [stim cluster]
+
+[neuron #] [neuron response] [stim cluster] per [stim]
+
+[population response] [stim cluster]
+
+[population response] [target neuron phase]
+
+[population response] [target neuron]
+
+[silhouette score] [FM score] per [clustering method]
+
+[stim-response norm]
+[stim-response magnitude cutoff]
+
+[population response] [stim cluster]
+
+[neural state] per [t]
+[neural state at stim] [population response] [stim cluster] per [stim #]
+
+[neural state] per [t]
+[neural state at stim] [population response] [stim cluster] per [stim #]
+
+role={target neuron, top responding neuron, all}
+
+[tuning phase] [tuning magnitude] [role] [stim cluster] per [neuron x stim_cluster]
+
+[anatomical location] [role] [stim cluster] per [neuron x stim_cluster]
+
+[anatomical location] [stim cluster the neuron maximally responded to] per [top few neurons]
+
+[t | peri-stim] [neural activity]
+[visual stim time] [visual stim angle]
+
+[t | peri-stim] [neural activity] [stim cluster]
+[opto stim time] 
+
+[stim visual angle] [neural response] per [stim]
+[neuron peak response phase] [neuron peak response magnitude]
+
+[anatomical location]
+
+# skip the threshold plots and the PdfPages loop
+
+[anatomical position] [loading weight]
+[tuning phase] [tuning magnitude] [loading weight] (cartesian)
+[tuning phase] [tuning magnitude] [loading weight] (polar)
+[tuning phase] [loading weight] (cartesian)
+[tuning phase] [loading weight] (polar)
+
+[t] [decoded visual stimulus]
+[t] [decoded visual stimulus] [visual stimulation angle]
+[t] [decoded visual stimulus] [targeted neuron phase]
+
+[t] [decoded visual stimulus] [highest responding neuron phase]
+
+
+
+
+[neural state] per [t]
+[neural state at stim] [population response] [target neuron phase] per [stim #]

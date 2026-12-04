@@ -831,7 +831,9 @@ Please ask Anne Draelos how to acquire the Naumann lab dataset we use here. (hin
     def a2c(a):
         import matplotlib
         a = (a + 30) % 360
-        return matplotlib.cm.ScalarMappable(matplotlib.colors.Normalize(vmin=0, vmax=360), cmap=matplotlib.cm.hsv).to_rgba(a)
+        cmap = matplotlib.cm.hsv.copy()
+        cmap.set_bad(color='black')
+        return matplotlib.cm.ScalarMappable(matplotlib.colors.Normalize(vmin=0, vmax=360), cmap=cmap).to_rgba(a)
 
 
     def get_rectangular_block(self, n_neurons=150):
