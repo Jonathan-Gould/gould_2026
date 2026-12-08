@@ -28,9 +28,9 @@ def single_fit(x, y, rng, confound_x=None, shuffle=False, precomputed_partial_x=
         else:
             x = get_residual(confound_x, x)
 
-    slope, intercept, r, p, se = linregress(x, y)
+    slope, intercept, r, _, se = linregress(x, y)
 
-    return x, y, slope, intercept, r
+    return x, y, slope, intercept, p, r
 
 
 def mantel_test(x, y, rng, confound_x=None, n=1000, use_tqdm=False):
@@ -43,6 +43,6 @@ def mantel_test(x, y, rng, confound_x=None, n=1000, use_tqdm=False):
     range_iterator = (tqdm(range(n-1)) if use_tqdm else range(n-1))
     null_samples = [single_fit(x, y_sq, rng, confound_x=confound_x, precomputed_partial_x=precomputed_partial_x, shuffle=True)[-1] for _ in range_iterator]
 
-    p = (np.abs(np.array([test_statistic] + null_samples)) >= np.abs(test_statistic)).mean()
+    pvalue = (np.abs(np.array([test_statistic] + null_samples)) >= np.abs(test_statistic)).mean()
 
-    return test_statistic, null_samples, p
+    return test_statistic, null_samples, pvalue
