@@ -698,7 +698,8 @@ class Naumann24uDataset:
             self.tail_angle,
             self.pose_class,
             self.background_image,
-            self.neuron_locations  # TODO: join this with neuron_df
+            self.neuron_locations,  # TODO: join this with neuron_df
+            self.original_frame_times,
         ) = self.construct(self.sub_dataset)
 
         self.neural_data = ArrayWithTime(self.C.T, self.frame_times)
@@ -731,6 +732,7 @@ class Naumann24uDataset:
         frame_times = np.array([(t - experiment_start)/ms for t in frame_times])
         if frame_times.size > (n_recorded_frames := C.shape[1]):
             warnings.warn('chopping last frames because C is too small')
+            original_frame_times = frame_times
             frame_times = frame_times[:n_recorded_frames]
 
         # convert the tail positions from strings to arrays
@@ -786,7 +788,7 @@ class Naumann24uDataset:
 
         optical_stimulation_df['stim_vector'] = optical_stimulation_df['target_neuron'].apply(target_neuron_to_vector)
 
-        return C, optical_stimulation_df, neuron_df, visual_stimuli_df, tail_position, frame_times, tail_times, tail_angle, pose_class, background_image, neuron_locations
+        return C, optical_stimulation_df, neuron_df, visual_stimuli_df, tail_position, frame_times, tail_times, tail_angle, pose_class, background_image, neuron_locations, original_frame_times
 
     def acquire(self, sub_dataset_identifier):
         base = self.dataset_base_path / sub_dataset_identifier
