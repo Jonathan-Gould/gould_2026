@@ -730,9 +730,9 @@ class Naumann24uDataset:
         ms = datetime.timedelta(seconds=1)
         tail_times = np.array([(t - experiment_start)/ms for t in tail_times])
         frame_times = np.array([(t - experiment_start)/ms for t in frame_times])
+        original_frame_times = frame_times
         if frame_times.size > (n_recorded_frames := C.shape[1]):
             warnings.warn('chopping last frames because C is too small')
-            original_frame_times = frame_times
             frame_times = frame_times[:n_recorded_frames]
 
         # convert the tail positions from strings to arrays

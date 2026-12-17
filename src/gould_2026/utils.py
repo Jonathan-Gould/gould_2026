@@ -3,7 +3,7 @@ import warnings
 
 
 def is_orthonormal(Q, rows_too=False):
-    o = np.allclose(Q.T @ Q, np.eye(Q.shape[1]))
+    o = np.allclose(Q.T @ Q, np.eye(Q.shape[1]), atol=1e-7) # for float32 errors
     if rows_too:
         o = o and np.allclose(Q @ Q.T, np.eye(Q.shape[0]))
     return o
@@ -25,8 +25,8 @@ def align_column_spaces(A, B):
 
 def column_space_distance(Q1, Q2, method='grassmann', override_ortho_check=False):
     if not override_ortho_check:
-        for Q in Q1, Q2:
-            assert is_orthonormal(Q)
+        assert is_orthonormal(Q1)
+        assert is_orthonormal(Q2)
     else:
         warnings.warn('this method is intended to be used for only orthogonal matrices')
 
